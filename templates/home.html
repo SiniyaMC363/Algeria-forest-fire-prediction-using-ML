@@ -1,0 +1,385 @@
+<!-- <html>
+
+<body>
+    <div class="login">
+        <h1>FWI Prediction</h1>
+        <form action="{{ url_for('predict_datapoint')}}" method="post">
+            <input type="text" name="Temperature" placeholder="Temperature" required="required" /><br>
+            <input type="text" name="RH" placeholder="RH" required="required" /><br>
+            <input type="text" name="Ws" placeholder="Ws" required="required" /><br>
+            <input type="text" name="Rain" placeholder="Rain" required="required" /><br>
+            <input type="text" name="FFMC" placeholder="FFMC" required="required" /><br>
+            <input type="text" name="DMC" placeholder="DMC" required="required" /><br>
+            <input type="text" name="ISI" placeholder="ISI" required="required" /><br>
+            <input type="text" name="Classes" placeholder="Classes" required="required" /><br>
+            <input type="text" name="Region" placeholder="Region" required="required" /><br>
+
+            <button type="submit" class="btn btn-primary btn-block btn-arge">Predict</button>
+        </form>
+        <h2>The FWI Prediction is {{results}}
+        </h2>
+    </div>
+</body>
+
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FWI Prediction - Algerian Forest Fire Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #FF6B35, #F7931E);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            min-height: 600px;
+        }
+
+        .left-panel {
+            flex: 1;
+            padding: 30px;
+            border-right: 3px solid #FF6B35;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            position: relative;
+        }
+
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 10px;
+            background: repeating-linear-gradient(45deg,
+                    #FF6B35,
+                    #FF6B35 10px,
+                    transparent 10px,
+                    transparent 20px);
+        }
+
+        .right-panel {
+            flex: 1;
+            padding: 30px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .right-panel::before {
+            content: '🔥';
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 40px;
+            opacity: 0.3;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            color: #FF6B35;
+        }
+
+        .header p {
+            margin: 10px 0 0 0;
+            color: #666;
+        }
+
+        .form-container {
+            max-width: 400px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #FF6B35;
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #FF6B35, #F7931E);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .result-section {
+            text-align: center;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .result-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #fff, #f8f9fa);
+            border: 3px solid #FF6B35;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.2);
+        }
+
+        .result-label {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .result-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FF6B35;
+            margin-bottom: 15px;
+        }
+
+        .risk-indicator {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .risk-low {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .risk-medium {
+            background: linear-gradient(45deg, #ffc107, #fd7e14);
+            color: white;
+        }
+
+        .risk-high {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+            color: white;
+        }
+
+        .decorative-border {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            height: 5px;
+            background: repeating-linear-gradient(90deg,
+                    #FF6B35,
+                    #FF6B35 20px,
+                    transparent 20px,
+                    transparent 40px);
+            border-radius: 3px;
+        }
+
+        .info-section {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #FF6B35;
+        }
+
+        .info-section h4 {
+            margin: 0 0 10px 0;
+            color: #FF6B35;
+            font-size: 14px;
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                margin: 10px;
+                min-height: auto;
+            }
+
+            .left-panel {
+                border-right: none;
+                border-bottom: 3px solid #FF6B35;
+            }
+
+            .left-panel::after {
+                display: none;
+            }
+
+            .right-panel::before {
+                top: 10px;
+                right: 10px;
+                font-size: 30px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .form-container {
+                max-width: none;
+            }
+
+            .result-value {
+                font-size: 36px;
+            }
+
+            .info-section {
+                position: static;
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Left Panel - Form -->
+        <div class="left-panel">
+            <div class="header">
+                <h1>🔥 FWI Prediction</h1>
+                <p>Enter environmental parameters</p>
+            </div>
+
+            <div class="form-container">
+                <form action="{{ url_for('predict_datapoint')}}" method="post">
+                    <div class="form-group">
+                        <label for="Temperature">Temperature (°C)</label>
+                        <input type="text" name="Temperature" id="Temperature" placeholder="e.g., 25.5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="RH">Relative Humidity (%)</label>
+                        <input type="text" name="RH" id="RH" placeholder="e.g., 65.2" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Ws">Wind Speed (km/h)</label>
+                        <input type="text" name="Ws" id="Ws" placeholder="e.g., 12.5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Rain">Rain (mm)</label>
+                        <input type="text" name="Rain" id="Rain" placeholder="e.g., 0.0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="FFMC">FFMC Index</label>
+                        <input type="text" name="FFMC" id="FFMC" placeholder="e.g., 85.2" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="DMC">DMC Index</label>
+                        <input type="text" name="DMC" id="DMC" placeholder="e.g., 45.8" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ISI">ISI Index</label>
+                        <input type="text" name="ISI" id="ISI" placeholder="e.g., 8.5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Classes">Classes (0 or 1)</label>
+                        <input type="text" name="Classes" id="Classes" placeholder="0=Low, 1=High" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Region">Region (0 or 1)</label>
+                        <input type="text" name="Region" id="Region" placeholder="0=Bejaia, 1=Sidi Bel Abbes" required>
+                    </div>
+
+                    <button type="submit" class="predict-btn">🚀 Predict FWI Index</button>
+                </form>
+            </div>
+
+            <div class="decorative-border"></div>
+        </div>
+
+        <!-- Right Panel - Results -->
+        <div class="right-panel">
+            <div class="result-section">
+                <div class="result-title">Prediction Result</div>
+
+                <div class="result-box">
+                    <div class="result-label">Fire Weather Index</div>
+                    <div class="result-value" id="result">{{results}}</div>
+                    <div class="risk-indicator risk-medium" id="risk">🟡 Moderate Fire Risk</div>
+                </div>
+
+                <div class="info-section">
+                    <h4>📊 Risk Scale Guide</h4>
+                    <div class="info-text">
+                        <strong>0-10:</strong> Low Risk (Green)<br>
+                        <strong>10-20:</strong> Moderate Risk (Yellow)<br>
+                        <strong>20+:</strong> High Risk (Red)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
